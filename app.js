@@ -6,9 +6,14 @@ const cors = require("cors");
 const errorHandler = require("./middelwares/errorHandler.js");
 const requestLogger = require("./middelwares/requestLogger.js");
 const PORT = process.env.PORT || 5000;
+const connectDB = require("./database/connectDB.js");
 
 
 const app = express();
+connectDB();
+
+
+
 app.use(helmet());
 app.use(requestLogger);
 app.use(express.json());
