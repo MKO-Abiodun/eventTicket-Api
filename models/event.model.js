@@ -16,7 +16,7 @@ const eventSchema = new mongoose.Schema({
     },
     min: [1, "Capacity must be at least 1"]
   },
-  bookedSeats: { type: Number, default: 0, min: 1 },
+  bookedSeats: { type: Number, default: 0, min: 0 },
   organiser: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
   published: { type: Boolean, default: true },
   status: { type: String, enum: ["scheduled", "cancelled"], default: "scheduled", index: true }
