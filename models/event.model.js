@@ -22,14 +22,13 @@ const eventSchema = new mongoose.Schema({
   status: { type: String, enum: ["scheduled", "cancelled"], default: "scheduled", index: true }
 }, { timestamps: true });
 
-eventSchema.pre("validate", function validateFutureDate(next) {
-  if (this.date && this.date <= new Date()) {
-    return next(new Error("Event date must be in the future"));
+eventSchema.pre("validate", function validateFutureDate() {
+  if (this.isNew && this.date && this.date <= new Date()) {
+    throw new Error("Event date must be in the future");
   }
   if (this.bookedSeats > this.capacity) {
-    return next(new Error("Booked seats cannot exceed event capacity"));
+    throw new Error("Booked seats cannot exceed event capacity");
   }
-  next();
 });
 
 eventSchema.index({ title: "text" });
