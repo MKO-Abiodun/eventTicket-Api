@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -12,13 +11,11 @@ const connectDB = require("./database/connectDB.js");
 const eventRoutes = require("./routes/event.routes");
 const authRoutes = require("./routes/authRoutes.js");
 const adminRoutes = require("./routes/adminRoutes.js");
+const bookingRoutes = require("./routes/booking.routes.js");
 
 const PORT = process.env.PORT || 5000;
 
 const app = express();
-
-// Database connection
-connectDB();
 
 // Global middleware
 app.use(express.json());
@@ -39,11 +36,17 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/bookings", bookingRoutes);
 
 // Error handler (keep last)
 app.use(errorHandler);
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server is listening on PORT ${PORT}`);
-});
+if (require.main === module) {
+  connectDB().then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server is listening on PORT ${PORT}`);
+    });
+  });
+}
+
+module.exports = app;
