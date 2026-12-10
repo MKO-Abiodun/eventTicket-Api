@@ -1,8 +1,8 @@
 const router = require('express').Router();
 const { register, login, getMe, updateMe } = require('../controllers/authController');
-const { protect } = require('../../eventTicket-Api/middelwares/auth');
-const validate = require('../../eventTicket-Api/middelwares/validate');
-const { authLimiter } = require('../../eventTicket-Api/middelwares/rateLimiter');
+const { protect } = require('../../eventTicket-Api/middlewares/auth');
+const validate = require('../../eventTicket-Api/middlewares/validate');
+const { authLimiter } = require('../../eventTicket-Api/middlewares/rateLimiter');
 const { registerSchema, loginSchema, updateProfileSchema } = require('../validations/authSchemas');
 
 router.post('/register', authLimiter, validate(registerSchema), register);
