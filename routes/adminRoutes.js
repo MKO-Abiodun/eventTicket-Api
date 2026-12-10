@@ -1,12 +1,33 @@
-const router = require('express').Router();
-const { listUsers, changeRole } = require('../controllers/adminController');
-const { protect, authorize } = require('../../eventTicket-Api/middelwares/auth');
-const validate = require('../../eventTicket-Api/middelwares/validate');
-const { changeRoleSchema } = require('../validations/authSchemas');
 
-router.use(protect, authorize('administrator')); // everything below is admin-only
+const router = require("express").Router();
 
-router.get('/users', listUsers);
-router.patch('/users/:id/role', validate(changeRoleSchema), changeRole);
+const {
+  listUsers,
+  changeRole
+} = require("../controllers/adminController");
+
+const {
+  protect,
+  authorize
+} = require("../middlewares/auth");
+
+const validate = require("../middlewares/validate");
+
+const {
+  changeRoleSchema
+} = require("../validations/authSchemas");
+
+// Everything below is restricted to administrators
+router.use(protect, authorize("administrator"));
+
+// Retrieve all users
+router.get("/users", listUsers);
+
+// Change a user's role
+router.patch(
+  "/users/:id/role",
+  validate(changeRoleSchema),
+  changeRole
+);
 
 module.exports = router;

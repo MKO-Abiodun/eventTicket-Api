@@ -1,66 +1,59 @@
-<<<<<<< HEAD
+
 require("dotenv").config();
+
 const express = require("express");
-const Joi =require("joi");
 const helmet = require("helmet");
 const cors = require("cors");
+
 const errorHandler = require("./middlewares/errorHandler.js");
 const requestLogger = require("./middlewares/requestLogger.js");
-const PORT = process.env.PORT || 5000;
-const connectDB = require("./database/connectDB.js");
-const eventRoutes = require("./routes/event.routes");
-
-const app = express();
-connectDB();
-
-app.use("/api/events", eventRoutes);
-
-app.use(helmet());
-app.use(requestLogger);
-app.use(express.json());
-app.use(cors("*"));
-
-
-
-app.use (errorHandler);
-app.listen(PORT, () => {
-  console.log(`Server is listening on PORT ${PORT}`);
-});
-
-=======
-require("dotenv").config();
-const express = require("express");
-const helmet = require("helmet");
-const cors = require("cors");
-const errorHandler = require("./middelwares/errorHandler.js");
-const requestLogger = require("./middelwares/requestLogger.js");
 const AppError = require("./utils/AppError.js");
 const connectDB = require("./database/connectDB.js");
+
 const PORT = process.env.PORT || 5000;
 
-
 const app = express();
-connectDB();
 
+// Security and request middleware
 app.use(helmet());
 app.use(requestLogger);
 app.use(express.json());
-app.use(cors()); // allow all origins for now; restrict to approved origins in Build 9
+app.use(cors());
 
-// Builds 3 & 4
+// Authentication routes (Build 3 & 4)
 app.use("/api/auth", require("./routes/authRoutes.js"));
 app.use("/api/admin", require("./routes/adminRoutes.js"));
-// Added by the other builds:
-// app.use("/api/events", require("./routes/eventRoutes"));
 
-// 404 for unknown routes (must come after all routes, before errorHandler)
-app.use((req, res, next) =>
-  next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404))
-);
+// Event management routes (Build 5 & 6)
+app.use("/api/events", require("./routes/event.routes.js"));
+// Booking routes (Builds 7 & 8)
+app.use("/api/bookings", require("./routes/booking.routes.js"));
 
+// Handle unknown routes
+app.use((req, res, next) => {
+  next(
+    new AppError(
+      `Route not found: ${req.method} ${req.originalUrl}`,
+      404
+    )
+  );
+});
+
+// Central error handler (must come last)
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`Server is listening on PORT ${PORT}`);
-});
->>>>>>> 2206f4c3730f5631dae433ebea09be1a26917d2e
+// Start server only after database connection
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, () => {
+      console.log(`Server is listening on PORT ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+};
+
+startServer();

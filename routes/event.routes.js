@@ -1,12 +1,19 @@
-const validate = require("../middlewares/validation.middleware");
+
+const express = require("express");
+const router = express.Router();
+
+const validate = require("../middlewares/validate");
+
+const {
+  protect,
+  authorize,
+  requireEventOwner
+} = require("../middlewares/auth");
 
 const {
   createEventSchema,
   updateEventSchema
 } = require("../validations/event.validation");
-
-const express = require("express");
-const router = express.Router();
 
 const {
   createEvent,
@@ -16,19 +23,38 @@ const {
   deleteEvent
 } = require("../controllers/event.controller");
 
-// CREATE EVENT
-router.post("/", validate(createEventSchema), createEvent);
+// CREATE EVENT - Organisers and administrators only
+router.post(
+  "/",
+  protect,
+  authorize("organiser", "administrator"),
+  validate(createEventSchema),
+  createEvent
+);
 
-// GET ALL EVENTS
+// GET ALL PUBLIC EVENTS
 router.get("/", getAllEvents);
 
-// GET SINGLE EVENT
+// GET SINGLE PUBLIC EVENT
 router.get("/:id", getEventById);
 
-// UPDATE EVENT
-router.put("/:id", validate(updateEventSchema), updateEvent);
+// UPDATE EVENT - Owner or administrator
+router.put(
+  "/:id",
+  protect,
+  authorize("organiser", "administrator"),
+  requireEventOwner,
+  validate(updateEventSchema),
+  updateEvent
+);
 
-// DELETE / CANCEL EVENT
-router.delete("/:id", deleteEvent);
+// CANCEL EVENT - Owner or administrator
+router.delete(
+  "/:id",
+  protect,
+  authorize("organiser", "administrator"),
+  requireEventOwner,
+  deleteEvent
+);
 
 module.exports = router;
