@@ -33,6 +33,8 @@ router.post(
 );
 
 // GET ALL PUBLIC EVENTS
+// Build 6 filtering, sorting and pagination are handled
+// by the updated getAllEvents controller.
 router.get("/", getAllEvents);
 
 // GET SINGLE PUBLIC EVENT
