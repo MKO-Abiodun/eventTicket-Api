@@ -1,6 +1,4 @@
 
-
-
 const express = require("express");
 const router = express.Router();
 
@@ -41,7 +39,7 @@ router.get(
   getMyBookings
 );
 
-// GET BOOKINGS FOR AN EVENT - Organisers and administrators
+// GET BOOKINGS FOR AN EVENT
 router.get(
   "/event/:eventId",
   protect,
@@ -57,7 +55,7 @@ router.get(
   getAllBookings
 );
 
-// CANCEL BOOKING - Booking owner or administrator
+// CANCEL BOOKING
 router.patch(
   "/:id/cancel",
   protect,
@@ -65,7 +63,7 @@ router.patch(
   cancelBooking
 );
 
-// GET A SINGLE BOOKING - Ownership checked by controller
+// GET A SINGLE BOOKING
 router.get(
   "/:id",
   protect,

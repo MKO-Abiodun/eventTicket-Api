@@ -1,5 +1,4 @@
 
-
 require("dotenv").config();
 
 const express = require("express");
@@ -36,16 +35,10 @@ app.get("/", (req, res) => {
   });
 });
 
-// Authentication routes
+// API routes
 app.use("/api/auth", authRoutes);
-
-// Administrator routes
 app.use("/api/admin", adminRoutes);
-
-// Event management routes (Builds 5 & 6)
 app.use("/api/events", eventRoutes);
-
-// Booking routes (Builds 7 & 8)
 app.use("/api/bookings", bookingRoutes);
 
 // Handle unknown routes
@@ -61,20 +54,18 @@ app.use((req, res, next) => {
 // Central error handler (must come last)
 app.use(errorHandler);
 
-// Start server only after database connection
-const startServer = async () => {
-  try {
-    await connectDB();
-
-    app.listen(PORT, () => {
-      console.log(`Server is listening on PORT ${PORT}`);
+// Start server only when this file is run directly
+if (require.main === module) {
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`Server is listening on PORT ${PORT}`);
+      });
+    })
+    .catch((error) => {
+      console.error("Failed to start server:", error);
+      process.exit(1);
     });
-  } catch (error) {
-    console.error("Failed to start server:", error);
-    process.exit(1);
-  }
-};
-
-startServer();
+}
 
 module.exports = app;
