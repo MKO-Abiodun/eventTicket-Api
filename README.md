@@ -18,7 +18,7 @@ Create a root `.env` file:
 MONGODB_URI=mongodb://127.0.0.1:27017/event-ticketing?replicaSet=rs0
 JWT_SECRET=use-a-long-random-secret
 JWT_EXPIRES_IN=1d
-PORT=5000
+PORT=process.env.PORT
 ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=use-a-strong-password
 ```
