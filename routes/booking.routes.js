@@ -1,42 +1,74 @@
-const router = require("express").Router();
+
+const express = require("express");
+const router = express.Router();
+
+const {
+  protect,
+  authorize
+} = require("../middlewares/auth");
+
+const validate = require("../middlewares/validation.middleware");
+
+const {
+  createBookingSchema
+} = require("../validations/booking.validation");
+
 const {
   createBooking,
-  getBooking,
-  listBookings,
-  listEventBookings
+  getMyBookings,
+  getEventBookings,
+  getBookingById,
+  getAllBookings,
+  cancelBooking
 } = require("../controllers/booking.controller");
-const { protect, authorize } = require("../middlewares/auth");
-const validate = require("../middlewares/validation.middleware");
-const validateQuery = require("../middlewares/validateQuery");
-const {
-  createBookingSchema,
-  paginationSchema
-} = require("../validations/bookingSchemas");
 
+// CREATE BOOKING - Authenticated attendees only
 router.post(
-  "/",
+  "/events/:eventId",
   protect,
   authorize("attendee"),
   validate(createBookingSchema),
   createBooking
 );
 
+// GET MY BOOKINGS - Attendees only
+router.get(
+  "/my",
+  protect,
+  authorize("attendee"),
+  getMyBookings
+);
+
+// GET BOOKINGS FOR AN EVENT
+router.get(
+  "/event/:eventId",
+  protect,
+  authorize("organiser", "administrator"),
+  getEventBookings
+);
+
+// GET ALL BOOKINGS - Administrators only
 router.get(
   "/",
   protect,
-  authorize("attendee", "administrator"),
-  validateQuery(paginationSchema),
-  listBookings
+  authorize("administrator"),
+  getAllBookings
 );
 
-router.get(
-  "/events/:eventId",
+// CANCEL BOOKING
+router.patch(
+  "/:id/cancel",
   protect,
-  authorize("organiser", "administrator"),
-  validateQuery(paginationSchema),
-  listEventBookings
+  authorize("attendee", "administrator"),
+  cancelBooking
 );
 
-router.get("/:id", protect, getBooking);
+// GET A SINGLE BOOKING
+router.get(
+  "/:id",
+  protect,
+  authorize("attendee", "organiser", "administrator"),
+  getBookingById
+);
 
 module.exports = router;
